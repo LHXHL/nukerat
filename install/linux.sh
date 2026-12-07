@@ -17,10 +17,15 @@ MODES:
   client    Install client
   all       Install server and client
 
+OPTIONS:
+  --rolldown  Client build for older CPUs (pins rolldown)
+
 EXAMPLES:
   bash install.sh server
   bash install.sh client
   bash install.sh all
+  bash install.sh client --rolldown
+  bash install.sh all --rolldown
 "
 
 apt_packages=(
@@ -381,6 +386,11 @@ install_server() {
 if [[ "${1:-}" = "server" || "${1:-}" = "client" || "${1:-}" = "all" ]]; then
   check_sudo "${1:-}"
   check_os
+fi
+
+if [ "${2:-}" = "--rolldown" ]; then
+  sed -i 's/"minimatch@10": "11.0.5"/"minimatch@10": "11.0.5",\n    "rolldown": "1.2.19"/' "${main_dir}/client/gui/package.json"
+  rm -f "${main_dir}/client/gui/package-lock.json"
 fi
 
 if [ "${1:-}" = "server" ]; then
