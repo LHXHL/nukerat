@@ -112,13 +112,26 @@ export const uploadFileRequest = (
   port: string,
   tag: string,
   fileName: string,
-  bytes: string,
+  fileOrBytes: File | string,
 ) =>
-  request(ip, port, `/api/file_server/${encodeURIComponent(tag)}/files`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ file_name: fileName, bytes }),
-  });
+  (async () => {
+    let body: BodyInit;
+    if (fileOrBytes instanceof File) {
+      body = await fileOrBytes.arrayBuffer();
+    } else {
+      body = fileOrBytes;
+    }
+    return request(
+      ip,
+      port,
+      `/api/file_server/${encodeURIComponent(tag)}/files/${encodeURIComponent(fileName)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body,
+      },
+    );
+  })();
 
 export const downloadFileRequest = (
   ip: string,
